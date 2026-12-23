@@ -1,0 +1,27 @@
+# Build outputs
+build/
+build-manual/
+.gradle/
+*.apk
+*.idsig
+*.dex
+*.jar
+!app/libs/onnxruntime-android-classes.jar
+
+# Local / signing
+local.properties
+debug.keystore
+*.keystore
+*.jks
+.env
+.env.*
+
+# Models (too large for the repo; distributed separately)
+*.gguf
+*.onnx
+*.npz
+holos_onnx.json
+
+# Misc
+.DS_Store
+holos-poem-test.wav
