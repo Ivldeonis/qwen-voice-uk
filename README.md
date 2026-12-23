@@ -1,4 +1,15 @@
-# Qwen Голос 0.5 — українська озвучка на телефоні: Qwen з емоціями + швидкий Holos
+<div align="center">
+
+# 🎙️ Qwen Голос
+
+**Українська озвучка прямо на телефоні: Qwen з емоціями + швидкий Holos**
+
+![версія](https://img.shields.io/badge/версія-0.5-2E7CD6)
+![Android](https://img.shields.io/badge/Android-9%2B-3FB27F)
+![arm64](https://img.shields.io/badge/arm64-так-555555)
+![офлайн](https://img.shields.io/badge/робота-офлайн-555555)
+
+</div>
 
 Застосунок озвучує український текст прямо на телефоні, без інтернету
 для самої роботи. Android 9+, процесор arm64. Два движки:
@@ -13,6 +24,23 @@
 
 Движок перемикається на вкладці «Озвучити». Прогрес генерації видно
 на екрані, телефон можна згорнути.
+
+## Як виглядає застосунок
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/screen-speak.svg" width="240" alt="Екран «Озвучити»"></td>
+    <td align="center"><img src="assets/screen-voices.svg" width="240" alt="Екран «Голоси»"></td>
+    <td align="center"><img src="assets/screen-models.svg" width="240" alt="Екран «Моделі»"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Озвучити</b><br>движок, текст із тегами,<br>емоції, прогрес генерації</td>
+    <td align="center"><b>Голоси</b><br>готові голоси та запис<br>власного з мікрофона</td>
+    <td align="center"><b>Моделі</b><br>ваги качаються однією<br>кнопкою з GitHub</td>
+  </tr>
+</table>
+
+_Це макети екранів за реальним інтерфейсом застосунку._
 
 ## Встановлення
 
