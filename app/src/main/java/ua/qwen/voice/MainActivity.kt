@@ -37,11 +37,9 @@ import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
     companion object {
-        const val TALKER = "qwen3-tts-uk-0.6b-Q4_K_M.gguf"
-        const val MMPROJ = "mmproj-qwen3-tts-uk-0.6b-mixed2-q4.gguf"
+        const val TALKER = QwenModels.TALKER
+        const val MMPROJ = QwenModels.MMPROJ
         const val REF_HINT = "Сьогодні ми перевіряємо, як модель читає український текст, тримає наголоси та змінює емоцію від спокійної до дуже виразної."
-        const val LINK_ALL = "https://u.ua/d/7aB7Ve5/"
-        const val LINK_LIGHT = "https://u.ua/d/7iG6Hg3/"
     }
     data class Voice(val id: String, val label: String, val file: File, val transcript: String, val custom: Boolean)
 
@@ -173,6 +171,7 @@ class MainActivity : Activity() {
     private var lastWav: String? = null
     private var player: MediaPlayer? = null
     private val handler = Handler(Looper.getMainLooper())
+    @Volatile private var downloadingQwen = false
 
     // запис
     @Volatile private var recording = false
@@ -550,22 +549,22 @@ class MainActivity : Activity() {
         c.addView(tv("Що це і навіщо", 17f, bold = true))
         c.addView(tv(
             "Голос рахує нейромережа, яка живе у двох файлах. Вони завеликі, щоб класти їх у сам " +
-            "застосунок, тому їх треба додати один раз вручну. Далі все працює без інтернету.\n\n" +
+            "застосунок, тому їх треба додати один раз. Далі все працює без інтернету.\n\n" +
             "Потрібні саме ці два файли:\n" +
             "1) $TALKER (близько 345 МБ)\n" +
             "2) $MMPROJ (близько 388 МБ)\n\n" +
-            "Де взяти: попросіть їх у людини, яка дала вам застосунок, або скачайте за посиланнями " +
-            "нижче, поки вони живі. Файл 1 і старий варіант файла 2:\n$LINK_ALL\n(посилання діє до 27.12.2026)\n\n" +
-            "Легкий файл 2 (швидший, саме він потрібен):\n$LINK_LIGHT\n(посилання діє до 29.12.2026)\n\n" +
-            "Якщо посилання вже не працюють — файли треба попросити у того, хто поділився застосунком. " +
-            "Скачані файли зазвичай лежать у папці «Завантаження».", 15f).apply {
+            "Найпростіше — скачати обидва однією кнопкою нижче з GitHub " +
+            "(потрібен інтернет, разом близько 731 МБ; краще через Wi-Fi). " +
+            "Якщо файли вже є на телефоні, їх можна додати вручну кнопками під нею — " +
+            "скачані файли зазвичай лежать у папці «Завантаження».", 15f).apply {
             movementMethod = LinkMovementMethod.getInstance(); setTextIsSelectable(true)
         })
         modelStatus = tv("", 15f, bold = true)
         modelStatus.setPadding(0, dp(12), 0, 0)
         c.addView(modelStatus)
-        c.addView(btn("Додати файл 1 (talker)") { pick(1) })
-        c.addView(btn("Додати файл 2 (mmproj)") { pick(2) })
+        c.addView(btn("Скачати модель Qwen з GitHub (~731 МБ)", primary = true) { downloadQwen() })
+        c.addView(btn("Додати файл 1 (talker) вручну") { pick(1) })
+        c.addView(btn("Додати файл 2 (mmproj) вручну") { pick(2) })
         root.addView(c)
         val hc = card()
         hc.addView(tv("Модель Holos (швидкий движок)", 17f, bold = true))
@@ -948,6 +947,106 @@ class MainActivity : Activity() {
             if (code == 5) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
         }
         startActivityForResult(i, code)
+    }
+
+    /**
+     * Відкриває https-посилання, вручну йдучи за редиректами (GitHub Release
+     * віддає файл через 302 на CDN). HttpURLConnection сам редиректить лише
+     * в межах одного протоколу, тож тут ідемо явно, до 5 переходів.
+     */
+    private fun openFollowingRedirects(url: String): HttpURLConnection {
+        var current = url
+        repeat(5) {
+            val conn = URL(current).openConnection() as HttpURLConnection
+            conn.connectTimeout = 30_000; conn.readTimeout = 60_000
+            conn.instanceFollowRedirects = false
+            conn.setRequestProperty("User-Agent", "QwenVoice-Android")
+            val code = conn.responseCode
+            if (code in listOf(301, 302, 303, 307, 308)) {
+                val location = conn.getHeaderField("Location")
+                    ?: throw Exception("Сервер перенаправив запит, але не сказав куди.")
+                conn.disconnect()
+                current = URL(URL(current), location).toString()
+            } else if (code in 200..299) {
+                return conn
+            } else {
+                conn.disconnect()
+                throw Exception("Сервер відповів помилкою $code. Спробуйте пізніше або імпортуйте файли вручну.")
+            }
+        }
+        throw Exception("Забагато перенаправлень від сервера. Спробуйте пізніше.")
+    }
+
+    private fun downloadQwen() {
+        if (downloadingQwen) { toast("Модель Qwen уже скачується. Зачекайте."); return }
+        if (QwenModels.MODEL_FILES.all { (name, _) ->
+                val f = modelFile(name); f.exists() && QwenModels.fileOk(name, f.length()) }) {
+            toast("Модель Qwen уже додана."); return
+        }
+        downloadingQwen = true
+        toast("Скачую модель Qwen з GitHub (~731 МБ). Не закривайте застосунок.")
+        thread {
+            try {
+                val dir = File(filesDir, "models").apply { mkdirs() }
+                var doneBytes = QwenModels.MODEL_FILES.sumOf { (name, expected) ->
+                    val f = modelFile(name)
+                    if (f.exists() && QwenModels.fileOk(name, f.length())) expected else 0L
+                }
+                for ((name, expected) in QwenModels.MODEL_FILES) {
+                    val dest = modelFile(name)
+                    if (dest.exists() && QwenModels.fileOk(name, dest.length())) continue
+                    val tmp = File(dir, "$name.tmp")
+                    if (tmp.exists()) tmp.delete()
+                    val conn = openFollowingRedirects(QwenModels.url(name))
+                    try {
+                        conn.inputStream.use { input ->
+                            tmp.outputStream().use { out ->
+                                val buf = ByteArray(1 shl 20); var total = 0L; var n: Int
+                                while (input.read(buf).also { n = it } > 0) {
+                                    out.write(buf, 0, n); total += n
+                                    if (total % (16L shl 20) < buf.size) runOnUiThread {
+                                        val all = doneBytes + total
+                                        modelStatus.text =
+                                            "Скачую модель Qwen з GitHub: ${all / 1048576} з " +
+                                            "${QwenModels.TOTAL_BYTES / 1048576} МБ " +
+                                            "(${all * 100 / QwenModels.TOTAL_BYTES}%)\n$name: " +
+                                            "${total / 1048576} з ${expected / 1048576} МБ…"
+                                    }
+                                }
+                            }
+                        }
+                    } finally {
+                        conn.disconnect()
+                    }
+                    if (!QwenModels.fileOk(name, tmp.length())) {
+                        val got = tmp.length(); tmp.delete()
+                        throw Exception("Файл $name скачався неповністю " +
+                            "(${got / 1048576} МБ замість ${expected / 1048576} МБ). " +
+                            "Перевірте інтернет і спробуйте ще раз.")
+                    }
+                    if (dest.exists()) dest.delete()
+                    if (!tmp.renameTo(dest)) {
+                        tmp.delete()
+                        throw Exception("Не вдалося зберегти файл $name у пам'ять застосунку.")
+                    }
+                    doneBytes += expected
+                }
+                runOnUiThread {
+                    refreshModels()
+                    toast("Модель Qwen готова! Можна озвучувати з емоціями.")
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    AlertDialog.Builder(this).setTitle("Не вдалося скачати Qwen")
+                        .setMessage("${e.message}\n\nПеревірте інтернет (731 МБ краще качати через Wi-Fi) " +
+                            "і спробуйте ще раз, або імпортуйте файли вручну кнопками нижче.")
+                        .setPositiveButton("Зрозуміло", null).show()
+                    refreshModels()
+                }
+            } finally {
+                downloadingQwen = false
+            }
+        }
     }
 
     private fun downloadHolos() {

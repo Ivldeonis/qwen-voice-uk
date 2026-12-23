@@ -121,5 +121,18 @@ fun main() {
         HolosFrontend.numberToWords(21) == "двадцять один" &&
         HolosFrontend.numberToWords(111000) == "сто одинадцять тисяч")
 
+    // --- Qwen: скачування ваг із GitHub Release ---
+    check("qwen model files", QwenModels.MODEL_FILES.map { it.first } ==
+        listOf("qwen3-tts-uk-0.6b-Q4_K_M.gguf", "mmproj-qwen3-tts-uk-0.6b-mixed2-q4.gguf"))
+    check("qwen total bytes", QwenModels.TOTAL_BYTES == 767_109_504L)
+    check("qwen urls", QwenModels.url(QwenModels.TALKER) ==
+        "https://github.com/Ivldeonis/qwen-voice-uk/releases/download/v0.5/qwen3-tts-uk-0.6b-Q4_K_M.gguf" &&
+        QwenModels.url(QwenModels.MMPROJ) ==
+        "https://github.com/Ivldeonis/qwen-voice-uk/releases/download/v0.5/mmproj-qwen3-tts-uk-0.6b-mixed2-q4.gguf")
+    check("qwen fileOk exact", QwenModels.fileOk(QwenModels.TALKER, 361_028_768L) &&
+        QwenModels.fileOk(QwenModels.MMPROJ, 406_080_736L) &&
+        !QwenModels.fileOk(QwenModels.TALKER, 361_028_767L) &&
+        !QwenModels.fileOk("nope.gguf", 361_028_768L))
+
     println("ALL $passed TESTS PASSED")
 }
