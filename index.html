@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen Голос — українська озвучка з емоціями</title>
+<meta name="description" content="Українська озвучка тексту на Android: офлайн Qwen з емоціями та Holos швидко, у хмарі Colab — Qwen і OmniVoice. Послухайте приклади й скачайте APK.">
+<style>
+  :root{
+    --bg:#0f141b; --card:#1a222d; --card2:#212c3a; --text:#e8eef5;
+    --muted:#9fb0c1; --accent:#2e7cd6; --accent2:#3fb27f; --border:#2c3a4a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+    line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+  header{text-align:center;padding:28px 0 8px}
+  h1{margin:0 0 6px;font-size:2.1rem;line-height:1.15}
+  .tagline{color:var(--muted);margin:0 auto 20px;max-width:560px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;
+    font-weight:600;font-size:1.05rem;padding:14px 26px;border-radius:999px;
+    min-height:52px}
+  .btn:active{filter:brightness(1.15)}
+  .repo-link{display:block;margin-top:12px;color:var(--accent);text-decoration:none}
+  .repo-link:hover{text-decoration:underline}
+  h2{font-size:1.35rem;margin:36px 0 6px}
+  .phrase{color:var(--muted);font-style:italic;margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr 1fr}
+    .grid2{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--border);
+    border-radius:16px;padding:16px}
+  .card h3{margin:0 0 4px;font-size:1.05rem}
+  .card p{margin:6px 0 0;color:var(--muted);font-size:.92rem}
+  .card .txt{color:var(--text);font-style:italic}
+  audio{width:100%;margin-top:10px;height:44px}
+  ul.features{margin:8px 0 0;padding-left:20px}
+  ul.features li{margin:6px 0}
+  code{background:var(--card2);border:1px solid var(--border);border-radius:6px;
+    padding:1px 6px;font-size:.92em;white-space:nowrap}
+  .note{color:var(--muted);font-size:.92rem}
+  footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--border);
+    color:var(--muted);font-size:.9rem}
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>🎙️ Qwen Голос</h1>
+  <p class="tagline">Українська озвучка тексту на Android: офлайн на телефоні —
+  Qwen з емоціями та швидкий Holos, а у хмарі Google Colab —
+  Qwen і дуже швидка OmniVoice.</p>
+  <a class="btn" href="https://github.com/Ivldeonis/qwen-voice-uk/releases/tag/v0.7">⬇️ Скачати APK v0.7</a>
+  <a class="repo-link" href="https://github.com/Ivldeonis/qwen-voice-uk">Сторінка проєкту на GitHub</a>
+</header>
+
+<h2>Одна фраза — три моделі</h2>
+<p class="phrase">«Сьогодні ми перевіряємо, як модель читає український текст спокійно і виразно.»</p>
+<div class="grid">
+  <div class="card">
+    <h3>Qwen</h3>
+    <audio controls preload="none" src="samples/qwen-neutral.mp3"></audio>
+    <p>Емоції (~40 стилів) і клонування голосу. На слабкому телефоні
+    (Helio G95) репліка ~3 с аудіо — близько хвилини; у хмарі Colab
+    на відеокарті T4 — ~3 с роботи на 1 с аудіо.</p>
+  </div>
+  <div class="card">
+    <h3>Holos</h3>
+    <audio controls preload="none" src="samples/holos-neutral.mp3"></audio>
+    <p>Швидко і з чистою українською вимовою, 27 готових голосів.
+    Рівний тон, без емоцій. Репліка на телефоні — кілька секунд.</p>
+  </div>
+  <div class="card">
+    <h3>OmniVoice</h3>
+    <audio controls preload="none" src="samples/omnivoice-neutral.mp3"></audio>
+    <p>Тільки хмара Colab. Дуже швидко: на T4 генерація швидша за
+    реальний час. Без емоцій, для довгих текстів.</p>
+  </div>
+</div>
+
+<h2>Емоції Qwen</h2>
+<p class="phrase">Той самий голос, різні стилі:</p>
+<div class="grid grid2">
+  <div class="card">
+    <h3>😠 Злість <span class="note">(angry)</span></h3>
+    <p class="txt">«Ні, ні, ні, тільки не це знову! Я ж казав тобі не чіпати цю кнопку!»</p>
+    <audio controls preload="none" src="samples/qwen-angry.mp3"></audio>
+  </div>
+  <div class="card">
+    <h3>😢 Сум <span class="note">(sad)</span></h3>
+    <p class="txt">«Вона довго дивилася у вікно і тихо сказала, що більше ніколи сюди не повернеться.»</p>
+    <audio controls preload="none" src="samples/qwen-sad.mp3"></audio>
+  </div>
+  <div class="card">
+    <h3>😄 Радість <span class="note">(happy)</span></h3>
+    <p class="txt">«Це було неймовірно! Ми нарешті це зробили, і тепер усе буде добре!»</p>
+    <audio controls preload="none" src="samples/qwen-happy.mp3"></audio>
+  </div>
+  <div class="card">
+    <h3>🤫 Пошепки <span class="note">(whispering)</span></h3>
+    <p class="txt">«Тихіше... Він стоїть просто за дверима і все чує.»</p>
+    <audio controls preload="none" src="samples/qwen-whispering.mp3"></audio>
+  </div>
+</div>
+
+<h2>Два голоси в одному записі</h2>
+<div class="card">
+  <p style="margin-top:0">Чоловічий голос радісно, потім жіночий сумно. Так працює
+  розмітка прямо в тексті: вводите <code>@</code> — застосунок пропонує голоси,
+  вводите <code>[</code> — емоції.</p>
+  <p class="txt">Приклад: <code>@Міса [happy] Привіт! @Рент [angry] А я злий.</code></p>
+  <audio controls preload="none" src="samples/qwen-two-voices.mp3"></audio>
+</div>
+
+<h2>Що вміє програма</h2>
+<ul class="features">
+  <li><b>Чотири движки</b>: Qwen і Holos офлайн на телефоні, Qwen і
+  OmniVoice у вашому Google Colab (вхід у свій акаунт прямо з програми,
+  окрема сесія на кожну модель).</li>
+  <li><b>Проекти</b>: довгий текст ділиться на блоки, кожен генерується
+  окремо своїм голосом і емоцією, готові блоки збираються в один
+  аудіофайл.</li>
+  <li><b>Підказки в тексті</b>: <code>@голос</code> і <code>[емоція]</code>
+  обираються зі списку, старі теги <code>[голос:емоція]</code> теж працюють.</li>
+  <li><b>Свій голос</b>: запис із мікрофона або імпорт файлу 5–10 с —
+  далі програма говорить цим голосом (Qwen і OmniVoice).</li>
+  <li><b>Офлайн</b>: Qwen і Holos працюють без інтернету; моделі
+  додаються один раз однією кнопкою. Для хмари моделі на телефон не
+  потрібні.</li>
+  <li>Android 9+, процесор arm64. Оновлення поверх зберігає моделі,
+  голоси, історію і проекти.</li>
+</ul>
+<p class="note">Кліпи на цій сторінці згенеровано самими моделями без ручної
+обробки, тільки вирівняно гучність між кліпами для чесного порівняння.
+Швидкості — наші заміри: телефон на Helio G95 і відеокарта T4 у
+безкоштовному Colab; на іншому залізі цифри будуть інші.</p>
+
+<footer>
+  <p>Моделі: Qwen3-TTS Ukrainian styles
+  (<a href="https://huggingface.co/aloudreader/qwen3-tts-0.6b-uk-styles">aloudreader/qwen3-tts-0.6b-uk-styles</a>,
+  Apache-2.0), HolosTTS
+  (<a href="https://huggingface.co/patriotyk/HolosTTS">patriotyk/HolosTTS</a>, MIT),
+  OmniVoice (<a href="https://huggingface.co/k2-fsa/OmniVoice">k2-fsa/OmniVoice</a>,
+  ваги CC-BY-NC — тільки некомерційно).</p>
+  <p>Клонуйте тільки власний голос або голос людини, яка дала на це згоду.</p>
+  <p><a href="https://github.com/Ivldeonis/qwen-voice-uk">github.com/Ivldeonis/qwen-voice-uk</a></p>
+</footer>
+
+</div>
+<script>
+  // Тільки один плеєр грає одночасно
+  var players = document.querySelectorAll('audio');
+  players.forEach(function (p) {
+    p.addEventListener('play', function () {
+      players.forEach(function (other) {
+        if (other !== p && !other.paused) other.pause();
+      });
+    });
+  });
+</script>
+</body>
+</html>
